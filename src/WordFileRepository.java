@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -24,13 +25,21 @@ public class WordFileRepository {
             throw new IOException("No se encontró o no se puede leer el archivo: " + filePath);
         }
 
-        List<String> lines = Files.readAllLines(filePath, StandardCharsets.UTF_8);
+        List<String> rawLines = Files.readAllLines(filePath, StandardCharsets.UTF_8);
+        List<String> validWords = new ArrayList<>();
 
-        if (lines.isEmpty()) {
-            throw new IOException("El archivo de palabras está vacío.");
+        for (String line : rawLines) {
+            String cleaned = line.trim();
+            if (!cleaned.isEmpty()) {
+                validWords.add(cleaned);
+            }
         }
 
-        int index = random.nextInt(lines.size());
-        return lines.get(index).trim();
+        if (validWords.isEmpty()) {
+            throw new IOException("El archivo de palabras está vacío o no contiene palabras válidas.");
+        }
+
+        int index = random.nextInt(validWords.size());
+        return validWords.get(index);
     }
 }

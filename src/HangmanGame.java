@@ -31,7 +31,7 @@ public class HangmanGame {
         this.gameResult = GameResult.IN_PROGRESS;
     }
 
-
+    // Valida el nombre del jugador, carga una palabra aleatoria y reinicia el estado
     public void startNewGame(String playerName) throws IOException {
         if (playerName == null || playerName.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre del jugador no puede estar vacío.");
@@ -64,17 +64,18 @@ public class HangmanGame {
             return GuessStatus.INVALID_INPUT;
         }
 
+        char normalized = Character.toLowerCase(input);
 
-        if (guessedLetters.contains(input)) {
+        if (guessedLetters.contains(normalized)) {
             return GuessStatus.ALREADY_GUESSED;
         }
 
-        guessedLetters.add(input);
+        guessedLetters.add(normalized);
 
         int matches = 0;
         for (int i = 0; i < secretWord.length(); i++) {
-            if (secretWord.charAt(i) == input) {
-                revealedLetters[i] = input;
+            if (secretWord.charAt(i) == normalized) {
+                revealedLetters[i] = normalized;
                 matches++;
             }
         }
@@ -114,7 +115,7 @@ public class HangmanGame {
         }
     }
 
-
+    // Garantiza que el resultado se agregue una sola vez a historial.txt
     private void saveGameToHistoryOnce() {
         if (historySaved) {
             return;

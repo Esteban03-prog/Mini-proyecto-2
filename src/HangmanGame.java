@@ -16,6 +16,7 @@ public class HangmanGame {
     private Set<Character> guessedLetters;
     private int remainingAttempts;
     private GameResult gameResult;
+    private char lastGuessedLetter;
     private int lastMatchedCount;
     private boolean historySaved;
     private String historySaveError;
@@ -49,6 +50,7 @@ public class HangmanGame {
         this.guessedLetters.clear();
         this.remainingAttempts = MAX_ATTEMPTS;
         this.gameResult = GameResult.IN_PROGRESS;
+        this.lastGuessedLetter = '\0';
         this.lastMatchedCount = 0;
         this.historySaved = false;
         this.historySaveError = null;
@@ -71,6 +73,7 @@ public class HangmanGame {
         }
 
         guessedLetters.add(normalized);
+        this.lastGuessedLetter = normalized;
 
         int matches = 0;
         for (int i = 0; i < secretWord.length(); i++) {
@@ -121,12 +124,13 @@ public class HangmanGame {
             return;
         }
         try {
-            historyRepository.saveRecord(
+            HistoryEntry entry = new HistoryEntry(
                 playerName,
                 secretWord,
-                gameResult.getLabel(),
+                gameResult,
                 getErrors()
             );
+            historyRepository.save(entry);
             historySaved = true;
             historySaveError = null;
         } catch (IOException e) {
@@ -134,8 +138,8 @@ public class HangmanGame {
         }
     }
 
-    public List<String> getRawHistory() throws IOException {
-        return historyRepository.findAllRaw();
+    public List<HistoryEntry> getHistory() throws IOException {
+        return historyRepository.findAll();
     }
 
     public String getPlayerName() {
@@ -160,6 +164,10 @@ public class HangmanGame {
 
     public GameResult getGameResult() {
         return gameResult;
+    }
+
+    public char getLastGuessedLetter() {
+        return lastGuessedLetter;
     }
 
     public int getLastMatchedCount() {

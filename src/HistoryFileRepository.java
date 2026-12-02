@@ -18,8 +18,9 @@ public class HistoryFileRepository {
         this.filePath = Paths.get(fileName);
     }
 
-    public void saveRecord(String playerName, String secretWord, String result, int errors) throws IOException {
-        String line = playerName + ", " + secretWord + ", " + result + ", " + errors + System.lineSeparator();
+    // Guarda un objeto HistoryEntry al final de historial.txt conservando los anteriores
+    public void save(HistoryEntry entry) throws IOException {
+        String line = entry.toCsvLine() + System.lineSeparator();
         Files.writeString(
             filePath,
             line,
@@ -29,10 +30,20 @@ public class HistoryFileRepository {
         );
     }
 
-    public List<String> findAllRaw() throws IOException {
+    // Lee historial.txt y reconstruye la lista de objetos HistoryEntry
+    public List<HistoryEntry> findAll() throws IOException {
         if (!Files.exists(filePath)) {
             return new ArrayList<>();
         }
-        return Files.readAllLines(filePath, StandardCharsets.UTF_8);
+
+        List<String> lines = Files.readAllLines(filePath, StandardCharsets.UTF_8);
+        List<HistoryEntry> entries = new ArrayList<>();
+
+        for (String line : lines) {
+            if (!line.trim().isEmpty()) {
+                entries.add(HistoryEntry.fromCsvLine(line));
+            }
+        }
+        return entries;
     }
 }

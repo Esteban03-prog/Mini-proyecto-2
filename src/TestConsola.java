@@ -1,3 +1,4 @@
+import java.util.List;
 import java.util.Scanner;
 
 public class TestConsola {
@@ -6,6 +7,10 @@ public class TestConsola {
         Scanner scanner = new Scanner(System.in);
 
         try {
+            // 1. Verificar historial antes de que exista historial.txt
+            List<HistoryEntry> inicial = game.getHistory();
+            System.out.println("Registros previos al iniciar: " + inicial.size());
+
             System.out.print("Ingresa tu nombre: ");
             String nombre = scanner.nextLine();
             game.startNewGame(nombre);
@@ -23,9 +28,13 @@ public class TestConsola {
                 GuessStatus status = game.guessLetter(entrada.charAt(0));
                 System.out.println("Estado: " + status);
                 if (status == GuessStatus.CORRECT) {
-                    System.out.println("Apariciones: " + game.getLastMatchedCount());
+                    System.out.println("La letra " + Character.toUpperCase(game.getLastGuessedLetter())
+                            + " aparece " + game.getLastMatchedCount() + " veces.");
                 }
             }
+
+            // Intentar jugar después de terminada la partida (debe retornar GAME_OVER)
+            System.out.println("Intento tras finalizar partida: " + game.guessLetter('z'));
 
             System.out.println("\n=== FIN DE PARTIDA ===");
             System.out.println("Resultado: " + game.getGameResult().getLabel());
@@ -35,11 +44,11 @@ public class TestConsola {
             }
 
             System.out.println("\n=== HISTORIAL ACTUAL ===");
-            for (String linea : game.getRawHistory()) {
-                System.out.println(linea);
+            for (HistoryEntry entry : game.getHistory()) {
+                System.out.println(entry.toCsvLine());
             }
         } catch (Exception e) {
-            System.out.println("Error: " + e.getMessage());
+            System.out.println("Error controlado: " + e.getMessage());
         } finally {
             scanner.close();
         }
